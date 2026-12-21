@@ -288,6 +288,12 @@ void sfx_music_open(char *path) {
 
 void sfx_music_play(uint32_t index) {
 	error_if(index >= len(def.music), "Invalid music index");
+
+	// Discs without all the tracks (the USA PSX disc has 8 of the 11): play the next one that exists.
+	for (uint32_t tries = 0; tries < len(def.music) && !platform_asset_exists(def.music[index].path); tries++) {
+		index = (index + 1) % len(def.music);
+	}
+
 	if (index == music->track_index) {
 		sfx_music_rewind();
 		return;

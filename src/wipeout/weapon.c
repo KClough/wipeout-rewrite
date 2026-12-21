@@ -90,7 +90,7 @@ void weapons_load(void) {
 
 		switch (prm->type) {
 			case PRM_TYPE_TRI:
-				swap(prm->u.tri.v[0].coord, prm->u.tri.v[0].coord);
+				swap(prm->u.tri.v[0].coord, prm->u.tri.v[2].coord); // (upstream swapped v[0] with itself: the triangles stayed outward and were culled from inside)
 				break;
 			case PRM_TYPE_QUAD:
 				swap(prm->u.quad.v[0].coord, prm->u.quad.v[3].coord);

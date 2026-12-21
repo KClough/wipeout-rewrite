@@ -12,3 +12,9 @@
 /save.dat
 .DS_Store
 gamecontrollerdb.txt
+
+# Nintendo 3DS build (Makefile.3ds)
+/build-3ds/
+/wipeout.3dsx
+/wipeout.elf
+/wipeout.smdh

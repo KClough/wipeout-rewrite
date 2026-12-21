@@ -1,0 +1,59 @@
+; wipEout rewrite, 3DS port: the game shader of render_gl.c in PICA200 assembly.
+; position = projection * modelView * pos; colour = vertex colour / 255 (the TexEnv scales RGB by 2, as the GL
+; shader does); alpha *= smoothstep(fade_far, fade_near, distance from the camera), the same distance fade.
+
+.fvec projection[4], modelView[4], fade   ; fade.x = far, fade.y = 1 / (near - far)
+
+.constf consts(1.0, 0.0, 0.00392156862745, 3.0)
+.alias ONES  consts.xxxx
+.alias ZEROS consts.yyyy
+
+.out outpos position
+.out outtc0 texcoord0
+.out outclr color
+
+.alias inpos v0
+.alias intex v1
+.alias inclr v2
+
+.proc main
+	mov r0.xyz, inpos
+	mov r0.w, ONES
+
+	; view space
+	dp4 r1.x, modelView[0], r0
+	dp4 r1.y, modelView[1], r0
+	dp4 r1.z, modelView[2], r0
+	dp4 r1.w, modelView[3], r0
+
+	; clip space
+	dp4 outpos.x, projection[0], r1
+	dp4 outpos.y, projection[1], r1
+	dp4 outpos.z, projection[2], r1
+	dp4 outpos.w, projection[3], r1
+
+	mov outtc0, intex
+
+	; colour 0-255 -> 0-1
+	mul r2, consts.zzzz, inclr
+
+	; distance (+1 under the root, so 0 never reaches rsq)
+	dp3 r3.x, r1, r1
+	add r3.x, ONES, r3.x
+	rsq r3.y, r3.x
+	mul r3.x, r3.x, r3.y
+
+	; t = clamp((d - far) / (near - far)); smoothstep = t * t * (3 - 2t)
+	add r3.x, -fade.xxxx, r3.x
+	mul r3.x, fade.yyyy, r3.x
+	max r3.x, ZEROS, r3.x
+	min r3.x, ONES, r3.x
+	mul r3.y, r3.x, r3.x
+	add r3.z, consts.wwww, -r3.x
+	add r3.z, -r3.x, r3.z
+	mul r3.x, r3.y, r3.z
+	mul r2.w, r2.w, r3.x
+
+	mov outclr, r2
+	end
+.end
