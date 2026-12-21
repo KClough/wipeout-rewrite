@@ -54,3 +54,8 @@ The 3D slider sets the depth.
 
 - `weapon.c`: the shield no longer has a hole in it in the cockpit view.
 - `sfx.c`: a missing music track skips to the next one (the US disc has 8 of the 11).
+
+## License
+
+The code written for the 3DS port is under the [MIT license](LICENSE). The rewrite it is built on has no license (see
+above).
