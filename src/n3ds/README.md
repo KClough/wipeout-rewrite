@@ -20,6 +20,11 @@ source is not used commercially.
 - `/3ds/dspfirm.cdc` on the SD card (dumped with DSP1), for sound.
 - Your own copy of the US PlayStation version, plus four menu model files from your own copy of the PC version.
 
+## Download
+
+`wipeout.3dsx` is on the [Releases page](https://github.com/KClough/wipeout-rewrite/releases). There is nothing to build:
+go on with [Running it](#running-it).
+
 ## Building
 
 With [Docker](https://www.docker.com) on Windows, Linux or macOS, in the root of this repository on the branch `n3ds`:
@@ -28,7 +33,7 @@ With [Docker](https://www.docker.com) on Windows, Linux or macOS, in the root of
 docker run --rm -v "${PWD}:/src" -w /src devkitpro/devkitarm:20260610 make -f Makefile.3ds -j8
 ```
 
-GitHub builds every push in the same image.
+GitHub builds every push and the releases in the same image.
 
 Or with devkitPro's `3ds-dev` packages installed (devkitARM, libctru, citro3d, picasso and the 3DS tools):
 
