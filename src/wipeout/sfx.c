@@ -30,6 +30,7 @@ typedef struct {
 	uint32_t sample_data_len;
 	short *sample_data;
 	sfx_music_mode_t mode;
+	uint32_t samples_done;   // of the track, decoded so far
 } music_decoder_t;
 
 enum {
@@ -239,11 +240,16 @@ uint32_t sfx_music_decode_frame(void) {
 	qoa_decode_frame(music->buffer, music->buffer_len, &music->qoa, music->sample_data, &frame_len);
 	music->sample_data_pos = 0;
 	music->sample_data_len = frame_len;
+	music->samples_done += frame_len;
 	return frame_len;
 }
 
 void sfx_music_rewind(void) {
+	if (!music->file) {
+		return;
+	}
 	fseek(music->file, music->first_frame_pos, SEEK_SET);
+	music->samples_done = 0;
 	music->sample_data_len = 0;
 	music->sample_data_pos = 0;
 }
@@ -281,28 +287,68 @@ void sfx_music_open(char *path) {
 	}
 	music->qoa = qoa;
 	music->first_frame_pos = first_frame_pos;
+	music->samples_done = 0;
 	music->file = file;
 	music->sample_data_len = 0;
 	music->sample_data_pos = 0;
+}
+
+#ifdef __3DS__
+// The mixer runs on a thread of its own and reads the file being changed here.
+#include "../n3ds/n3ds.h"
+#else
+#define n3ds_audio_lock()
+#define n3ds_audio_unlock()
+#endif
+
+sfx_music_info_t sfx_music_info(void) {
+	uint32_t rate = max(music->qoa.samplerate, 1);
+	return (sfx_music_info_t){
+		.track = music->track_index,
+		.seconds = music->samples_done / rate,
+		.length = music->qoa.samples / rate,
+		.mode = music->mode
+	};
+}
+
+// Whether the disc had this track (looked up once).
+bool sfx_music_exists(uint32_t index) {
+	static int8_t known[NUM_MUSIC_TRACKS];
+	if (!known[index]) {
+		known[index] = platform_asset_exists(def.music[index].path) ? 1 : -1;
+	}
+	return known[index] > 0;
+}
+
+// Another track than the one before, each that exists as likely.
+void sfx_music_random(void) {
+	int choices[NUM_MUSIC_TRACKS], choices_len = 0;
+	for (int i = 0; i < len(def.music); i++) {
+		if (sfx_music_exists(i) && i != (int)music->track_index) {
+			choices[choices_len++] = i;
+		}
+	}
+	sfx_music_play(choices_len ? choices[rand_int(0, choices_len)] : max((int)music->track_index, 0));
 }
 
 void sfx_music_play(uint32_t index) {
 	error_if(index >= len(def.music), "Invalid music index");
 
 	// Discs without all the tracks (the USA PSX disc has 8 of the 11): play the next one that exists.
-	for (uint32_t tries = 0; tries < len(def.music) && !platform_asset_exists(def.music[index].path); tries++) {
+	for (uint32_t tries = 0; tries < len(def.music) && !sfx_music_exists(index); tries++) {
 		index = (index + 1) % len(def.music);
 	}
 
+	n3ds_audio_lock();
 	if (index == music->track_index) {
 		sfx_music_rewind();
-		return;
 	}
-
-	printf("open music track %s\n", def.music[index].name);
-
-	music->track_index = index;
-	sfx_music_open(def.music[index].path);
+	else {
+		printf("open music track %s\n", def.music[index].name);
+		music->track_index = index;
+		sfx_music_open(def.music[index].path);
+	}
+	n3ds_audio_unlock();
 }
 
 void sfx_music_mode(sfx_music_mode_t mode) {
@@ -378,7 +424,7 @@ void sfx_stereo_mix(float *buffer, uint32_t len) {
 			if (music->sample_data_len - music->sample_data_pos == 0) {
 				if (!sfx_music_decode_frame()) {
 					if (music->mode == SFX_MUSIC_RANDOM) {
-						sfx_music_play(rand_int(0, len(def.music)));
+						sfx_music_random();
 					}
 					else if (music->mode == SFX_MUSIC_SEQUENTIAL) {
 						sfx_music_play((music->track_index + 1) % len(def.music));

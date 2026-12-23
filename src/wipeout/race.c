@@ -40,6 +40,12 @@ void race_init(void) {
 	if (g.is_attract_mode) {
 		g.pilot = rand_int(0, len(def.pilots));
 	}
+	else {
+		// Each race starts a random track; one picked during the last race (which also set it to repeat) ends with it.
+		// A restart is the same race and keeps it.
+		sfx_music_mode(SFX_MUSIC_RANDOM);
+		sfx_music_random();
+	}
 	race_start();
 	// render_textures_dump("texture_atlas.png");
 

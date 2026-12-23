@@ -77,6 +77,14 @@ typedef enum {
 	SFX_MUSIC_LOOP
 } sfx_music_mode_t;
 
+typedef struct {
+	int track, seconds, length;   // the track, how far into it and how long it is
+	sfx_music_mode_t mode;
+} sfx_music_info_t;
+
+sfx_music_info_t sfx_music_info(void);
+bool sfx_music_exists(uint32_t index);
+void sfx_music_random(void);
 void sfx_music_next(void);
 void sfx_music_play(uint32_t index);
 void sfx_music_mode(sfx_music_mode_t);

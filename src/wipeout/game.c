@@ -1,5 +1,8 @@
 #include <string.h>
 
+#ifdef __3DS__
+	#include "../n3ds/n3ds.h"
+#endif
 #include "../mem.h"
 #include "../utils.h"
 #include "../system.h"
@@ -862,6 +865,9 @@ void game_init(void) {
 	ui_load();
 	sfx_load();
 	hud_load();
+	#ifdef __3DS__
+		n3ds_music_load();
+	#endif
 	ships_load();
 	droid_load();
 	particles_load();
@@ -871,7 +877,7 @@ void game_init(void) {
 	global_mem_mark = mem_mark();
 
 	sfx_music_mode(SFX_MUSIC_PAUSED);
-	sfx_music_play(rand_int(0, len(def.music)));
+	sfx_music_random();
 
 
 	// System binds; always fixed
