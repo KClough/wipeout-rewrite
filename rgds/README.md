@@ -3,7 +3,8 @@
 <p>
   <img src="https://img.shields.io/badge/tested%20on-RG%20DS%20Plus%20only-ffce5f?labelColor=1f3b47" alt="Tested only on the Anbernic RG DS Plus">
   <a href="https://github.com/Bananalinux/BananaLinux"><img src="https://img.shields.io/badge/BananaOS-tested%20on%200.8-ffce5f?labelColor=1f3b47" alt="Tested on BananaOS 0.8"></a>
-  <a href="#build-and-install"><img src="https://img.shields.io/badge/install-build%20from%20source-ffce5f?labelColor=1f3b47" alt="No download: build it from source"></a>
+  <a href="https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.1.0"><img src="https://img.shields.io/badge/download-rgds--v0.1.0-ffce5f?labelColor=1f3b47" alt="Download RG DS Plus v0.1.0"></a>
+  <a href="https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.1.0"><img src="https://img.shields.io/github/downloads/KClough/wipeout-rewrite/rgds-v0.1.0/total?label=downloads&labelColor=1f3b47&color=ffce5f" alt="Downloads of the RG DS Plus release"></a>
   <img src="https://img.shields.io/badge/status-work%20in%20progress-ffce5f?labelColor=1f3b47" alt="Work in progress">
   <a href="../src/n3ds/LICENSE"><img src="https://img.shields.io/badge/license-MIT%20(port%20code)-ffce5f?labelColor=1f3b47" alt="License: MIT for the port code"></a>
 </p>
@@ -25,6 +26,10 @@ running [BananaOS](https://github.com/Bananalinux/BananaLinux), as a Ports entry
 Measured on the handheld with the game's own frame log, in races with the music page showing: 60 frames a second, the
 worst frame 16.9 ms, apart from short stalls while loading. The music page was checked with taps sent by a script and
 with screen captures. It has not been played from start to finish.
+
+## Download
+
+Get `wipeout-rgds-v0.1.0.zip` from the [RG DS Plus release](https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.1.0) and unzip it into the top folder of the SD card that holds BananaOS (the one with the `roms` folder in it). Then put the game data in `roms/ports/Wip/wipeout/` as described below, and restart the handheld if the game is not in Ports. To build it yourself instead, see below.
 
 ## Build and install
 
