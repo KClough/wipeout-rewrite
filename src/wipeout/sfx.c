@@ -296,6 +296,10 @@ void sfx_music_open(char *path) {
 #ifdef __3DS__
 // The mixer runs on a thread of its own and reads the file being changed here.
 #include "../n3ds/n3ds.h"
+#elif defined(WIPEOUT_RGDS)
+#include "../rgds/rgds.h"
+#define n3ds_audio_lock rgds_audio_lock
+#define n3ds_audio_unlock rgds_audio_unlock
 #else
 #define n3ds_audio_lock()
 #define n3ds_audio_unlock()

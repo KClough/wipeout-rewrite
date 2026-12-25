@@ -8,6 +8,11 @@
 	#define glBindVertexArray glBindVertexArrayAPPLE
 	#define glDeleteVertexArrays glDeleteVertexArraysAPPLE
 
+// RG DS Plus (BananaOS): OpenGL ES 3 on KMS, no GLEW
+#elif defined(WIPEOUT_RGDS)
+	#include <GLES3/gl3.h>
+	#include <GLES2/gl2ext.h>
+
 // Linux
 #elif defined(__unix__)
 	#include <GL/glew.h>
@@ -39,7 +44,13 @@
 #define TEXTURES_MAX 1024
 
 
-#if defined(__EMSCRIPTEN__) || defined(USE_GLES2)
+#if defined(WIPEOUT_RGDS)
+	// OpenGL ES 3: shaders need the precision; 24 bit depth is there
+	#define SHADER_SOURCE(...) "precision highp float;" #__VA_ARGS__
+	#define NEAR_PLANE 16.0
+	#define FAR_PLANE (RENDER_FADEOUT_FAR)
+	#define RENDER_DEPTH_BUFFER_INTERNAL_FORMAT GL_DEPTH_COMPONENT24
+#elif defined(__EMSCRIPTEN__) || defined(USE_GLES2)
 	// WebGL (GLES) needs the `precision` to be set, wheras OpenGL 2 
 	// doesn't like that...
 	#define SHADER_SOURCE(...) "precision highp float;" #__VA_ARGS__
@@ -395,6 +406,8 @@ void render_init(vec2i_t screen_size) {
 	#if defined(__APPLE__) && defined(__MACH__)
 		// OSX
 		// (nothing to do here)
+	#elif defined(WIPEOUT_RGDS)
+		// (OpenGL ES: nothing to load)
 	#else
 		// Windows, Linux
 		glewExperimental = GL_TRUE;
@@ -417,7 +430,10 @@ void render_init(vec2i_t screen_size) {
 
 	float anisotropy = 0;
 	glGetFloatv(GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT, &anisotropy);
-	glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisotropy);
+	if (anisotropy >= 1) {
+		glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT, anisotropy);
+	}
+	glGetError(); // (OpenGL ES may not know the extension)
 
 	uint32_t tw = ATLAS_SIZE * ATLAS_GRID;
 	uint32_t th = ATLAS_SIZE * ATLAS_GRID;
@@ -631,6 +647,39 @@ void render_frame_end(void) {
 	// Only here do we have the complete stats
 	memcpy(&end_stats, &running_stats, sizeof(render_stats_t));
 }
+
+#ifdef WIPEOUT_RGDS
+// The bottom screen (rgds/music_panel.c): 2D drawn at the 3DS's 320 x 240 into the framebuffer given (its size in
+// pixels), after the frame's picture. Everything the frame needs is set again by render_frame_prepare.
+static mat4_t bottom_saved_2d;
+
+void render_rgds_bottom_begin(unsigned int framebuffer, vec2i_t size) {
+	render_flush();
+	use_program(prg_game);
+	glBindFramebuffer(GL_FRAMEBUFFER, framebuffer);
+	glViewport(0, 0, size.x, size.y);
+	glBindTexture(GL_TEXTURE_2D, atlas_texture);
+	glUniform2f(prg_game->uniform.screen, 0, 0);
+	glClearColor(0, 0, 0, 1);
+	glClear(GL_COLOR_BUFFER_BIT);
+	bottom_saved_2d = projection_mat_2d;
+	// (upside down: the panel shows the buffer's first row at the top, OpenGL draws it as the bottom)
+	projection_mat_2d = render_setup_2d_projection_mat(vec2i(320, 240));
+	projection_mat_2d.m[5] = -projection_mat_2d.m[5];
+	projection_mat_2d.m[13] = -projection_mat_2d.m[13];
+	render_set_view_2d();
+	render_set_blend_mode(RENDER_BLEND_NORMAL);
+	render_set_cull_backface(false);
+}
+
+void render_rgds_bottom_end(void) {
+	render_flush();
+	projection_mat_2d = bottom_saved_2d;
+	glUniformMatrix4fv(prg_game->uniform.projection, 1, false, projection_mat_2d.m);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(0, 0, screen_size.x, screen_size.y);
+}
+#endif
 
 const render_stats_t* render_frame_get_stats(void) {
 	return &end_stats;
@@ -1011,7 +1060,11 @@ void render_textures_dump(const char *path) {
 	int width = ATLAS_SIZE * ATLAS_GRID;
 	int height = ATLAS_SIZE * ATLAS_GRID;
 	rgba_t *pixels = malloc(sizeof(rgba_t) * width * height);
-	glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+	#if defined(WIPEOUT_RGDS)
+		memset(pixels, 0, sizeof(rgba_t) * width * height); // (OpenGL ES cannot read a texture back)
+	#else
+		glGetTexImage(GL_TEXTURE_2D, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+	#endif
 	stbi_write_png(path, width, height, 4, pixels, 0);
 	free(pixels);
 }

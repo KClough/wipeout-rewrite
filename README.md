@@ -1,7 +1,8 @@
 # wipEout Rewrite
 
 > **This fork adds a work-in-progress New Nintendo 3DS port with stereoscopic 3D** (branch `n3ds`): see
-> [src/n3ds/README.md](src/n3ds/README.md) for building and running it. The rewrite is the work of
+> [src/n3ds/README.md](src/n3ds/README.md) for building and running it. Branch `rgds` adds an RG DS Plus build with the music on the
+> bottom screen: see [rgds/README.md](rgds/README.md). The rewrite is the work of
 > [phoboslab](https://github.com/phoboslab/wipeout-rewrite); everything below is their README.
 
 This is a re-implementation of the 1995 PSX game wipEout.

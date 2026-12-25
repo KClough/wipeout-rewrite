@@ -2,6 +2,8 @@
 
 #ifdef __3DS__
 	#include "../n3ds/n3ds.h"
+#elif defined(WIPEOUT_RGDS)
+	#include "../rgds/rgds.h"
 #endif
 #include "../mem.h"
 #include "../utils.h"
@@ -867,6 +869,8 @@ void game_init(void) {
 	hud_load();
 	#ifdef __3DS__
 		n3ds_music_load();
+	#elif defined(WIPEOUT_RGDS)
+		rgds_music_load();
 	#endif
 	ships_load();
 	droid_load();
