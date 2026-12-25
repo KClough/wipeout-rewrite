@@ -1,5 +1,13 @@
 # wipEout on the RG DS Plus
 
+<p>
+  <img src="https://img.shields.io/badge/tested%20on-RG%20DS%20Plus%20only-ffce5f?labelColor=1f3b47" alt="Tested only on the Anbernic RG DS Plus">
+  <a href="https://github.com/Bananalinux/BananaLinux"><img src="https://img.shields.io/badge/BananaOS-tested%20on%200.8-ffce5f?labelColor=1f3b47" alt="Tested on BananaOS 0.8"></a>
+  <a href="#build-and-install"><img src="https://img.shields.io/badge/install-build%20from%20source-ffce5f?labelColor=1f3b47" alt="No download: build it from source"></a>
+  <img src="https://img.shields.io/badge/status-work%20in%20progress-ffce5f?labelColor=1f3b47" alt="Work in progress">
+  <a href="../src/n3ds/LICENSE"><img src="https://img.shields.io/badge/license-MIT%20(port%20code)-ffce5f?labelColor=1f3b47" alt="License: MIT for the port code"></a>
+</p>
+
 A build of phoboslab's [wipeout-rewrite](https://github.com/phoboslab/wipeout-rewrite) for the Anbernic RG DS Plus
 running [BananaOS](https://github.com/Bananalinux/BananaLinux), as a Ports entry. The game runs on the top screen at
 1024x768 with OpenGL ES 3; the bottom screen shows the music, laid out like the [3DS version](../src/n3ds/README.md).
