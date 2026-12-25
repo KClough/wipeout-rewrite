@@ -20,9 +20,11 @@ with screen captures. It has not been played from start to finish.
 
 ## Build and install
 
-You need Docker. It has only been built on a Mac. In the root of this repository on the branch `rgds`:
+You need Docker. It has only been built on a Mac.
 
 ```sh
+git clone -b rgds https://github.com/KClough/wipeout-rewrite.git
+cd wipeout-rewrite
 rgds/build.sh
 ```
 
@@ -30,7 +32,7 @@ Then copy what is in `rgds/out/ports/` to `roms/ports/` on the card. The game da
 laid out as in the [3DS instructions](../src/n3ds/README.md#running-it) (the PlayStation disc's `WIPEOUT` folder, four
 files from the PC version, and optionally the music as `music/track01.qoa` and so on). The PortMaster WipEout port uses
 the same folder, so its data can stay; this launcher replaces its `Wipeout.sh`. Settings and records are kept in
-`/data/home/.local/share/phoboslab/wipeout/`, as with that port.
+`/data/home/.local/share/phoboslab/wipeout/`, as with that port. If the game is not in Ports, restart the handheld.
 
 An empty file `single-screen` in `Wip/` turns the bottom screen off. Hold Select and Start to quit.
 
