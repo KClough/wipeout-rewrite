@@ -590,8 +590,9 @@ int main(int argc, char *argv[]) {
 	(void)argc; (void)argv;
 	SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD);
 
-	// Assets next to the program; saves there too unless WIPEOUT_USERDATA names a folder (with a trailing slash).
-	const char *base = SDL_GetBasePath();
+	// Assets next to the program, or where WIPEOUT_ASSETS says (a folder with a trailing slash: the launcher's, when
+	// another install's data is used); saves there too unless WIPEOUT_USERDATA names a folder (with a trailing slash).
+	const char *base = SDL_getenv("WIPEOUT_ASSETS") ? SDL_getenv("WIPEOUT_ASSETS") : SDL_GetBasePath();
 	if (base) {
 		path_assets = (char *)base;
 	}

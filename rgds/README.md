@@ -3,8 +3,8 @@
 <p>
   <img src="https://img.shields.io/badge/tested%20on-RG%20DS%20Plus%20only-ffce5f?labelColor=1f3b47" alt="Tested only on the Anbernic RG DS Plus">
   <a href="https://github.com/Bananalinux/BananaLinux"><img src="https://img.shields.io/badge/BananaOS-tested%20on%200.8-ffce5f?labelColor=1f3b47" alt="Tested on BananaOS 0.8"></a>
-  <a href="https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.1.0"><img src="https://img.shields.io/badge/download-rgds--v0.1.0-ffce5f?labelColor=1f3b47" alt="Download RG DS Plus v0.1.0"></a>
-  <a href="https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.1.0"><img src="https://img.shields.io/github/downloads/KClough/wipeout-rewrite/rgds-v0.1.0/total?label=downloads&labelColor=1f3b47&color=ffce5f" alt="Downloads of the RG DS Plus release"></a>
+  <a href="https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.2.0"><img src="https://img.shields.io/badge/download-rgds--v0.2.0-ffce5f?labelColor=1f3b47" alt="Download RG DS Plus v0.2.0"></a>
+  <a href="https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.2.0"><img src="https://img.shields.io/github/downloads/KClough/wipeout-rewrite/rgds-v0.2.0/total?label=downloads&labelColor=1f3b47&color=ffce5f" alt="Downloads of the RG DS Plus release"></a>
   <img src="https://img.shields.io/badge/status-work%20in%20progress-ffce5f?labelColor=1f3b47" alt="Work in progress">
   <a href="../src/n3ds/LICENSE"><img src="https://img.shields.io/badge/license-MIT%20(port%20code)-ffce5f?labelColor=1f3b47" alt="License: MIT for the port code"></a>
 </p>
@@ -29,9 +29,26 @@ with screen captures. It has not been played from start to finish.
 
 ## Download
 
-Get `wipeout-rgds-v0.1.0.zip` from the [RG DS Plus release](https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.1.0) and unzip it into the top folder of the SD card that holds BananaOS (the one with the `roms` folder in it). Then put the game data in `roms/ports/Wip/wipeout/` as described below, and restart the handheld if the game is not in Ports. To build it yourself instead, see below.
+Get `wipeout-rgds-v0.2.0.zip` from the [RG DS Plus release](https://github.com/KClough/wipeout-rewrite/releases/tag/rgds-v0.2.0)
+and unzip it into the top folder of the SD card that holds BananaOS (the one with the `roms` folder in it). It holds no
+game data. If the game is not in Ports, restart the handheld.
 
-## Build and install
+## The game data
+
+The first start finds the data in this order:
+
+1. `roms/ports/wipeout-rgds/wipeout/`, laid out as in the [3DS instructions](../src/n3ds/README.md#running-it);
+2. the PortMaster WipEout port's `roms/ports/Wip/wipeout/`, used where it is;
+3. otherwise it copies it from your own discs in `roms/ports/wipeout-rgds/disc/`, after asking: the US PlayStation disc
+   as CUE and BIN (its files, and its CD audio as the music) and the PC disc as CUE and BIN or an ISO (four of its
+   files: LEEG.PRM, LEEG.CMP, MSDOS.PRM and MSDOS.CMP, which can also be put there on their own). It needs about 300 MB
+   free and takes a few minutes; `setup/extract-data.py` does it. A CHD must be turned back into CUE and BIN on a
+   computer first (`chdman extractcd`).
+
+Settings and records are kept in `/data/home/.local/share/phoboslab/wipeout/`, shared with the PortMaster port. An empty
+file `single-screen` in `wipeout-rgds/` turns the bottom screen off. Hold Select and Start to quit.
+
+## Build
 
 You need Docker. It has only been built on a Mac.
 
@@ -41,13 +58,7 @@ cd wipeout-rewrite
 rgds/build.sh
 ```
 
-Then copy what is in `rgds/out/ports/` to `roms/ports/` on the card. The game data goes in `roms/ports/Wip/wipeout/`,
-laid out as in the [3DS instructions](../src/n3ds/README.md#running-it) (the PlayStation disc's `WIPEOUT` folder, four
-files from the PC version, and optionally the music as `music/track01.qoa` and so on). The PortMaster WipEout port uses
-the same folder, so its data can stay; this launcher replaces its `Wipeout.sh`. Settings and records are kept in
-`/data/home/.local/share/phoboslab/wipeout/`, as with that port. If the game is not in Ports, restart the handheld.
-
-An empty file `single-screen` in `Wip/` turns the bottom screen off. Hold Select and Start to quit.
+It writes `rgds/out/ports/` (copy what is in it to `roms/ports/` on the card) and the release zip.
 
 ## License
 
