@@ -76,6 +76,19 @@ int main(int argc, char **argv)
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) { fprintf(stderr, "rgds-say: %s\n", SDL_GetError()); return 3; }
     const char *db = getenv("RGDS_SAY_PADS");
     if (db) SDL_AddGamepadMappingsFromFile(db);
+    /* The handheld's own pad gets BananaOS's mapping, whose A is the button marked A. A game's file (RGDS_SAY_PADS)
+       maps by position, the PlayStation way, which puts SDL's A on the button marked B. */
+    int nj = 0; SDL_JoystickID *js = SDL_GetJoysticks(&nj);
+    for (int i = 0; js && i < nj; i++) {
+        const char *n = SDL_GetJoystickNameForID(js[i]);
+        if (!n || strcmp(n, "retrogame_joypad")) continue;
+        char guid[64], map[512];
+        SDL_GUIDToString(SDL_GetJoystickGUIDForID(js[i]), guid, sizeof guid);
+        snprintf(map, sizeof map, "%s,retrogame_joypad,a:b1,b:b0,x:b2,y:b3,back:b8,start:b9,dpup:b13,dpdown:b14,"
+                 "dpleft:b15,dpright:b16,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,righttrigger:b7,platform:Linux,", guid);
+        SDL_AddGamepadMapping(map);
+    }
+    SDL_free(js);
 
     /* the top panel (BANANA_TOP, else DSI-2), else the first display */
     const char *want = getenv("BANANA_TOP"); if (!want || !*want) want = "DSI-2";
