@@ -32,7 +32,7 @@ cp ../src/n3ds/LICENSE out/ports/wipeout-rgds/LICENSE-port.txt
 echo "$V" > out/ports/wipeout-rgds/VERSION
 printf 'Put your discs here: the PlayStation WipEout (US) as CUE and BIN, and the PC WipEout as CUE and BIN or an ISO\n(or only its LEEG.PRM, LEEG.CMP, MSDOS.PRM and MSDOS.CMP). The first start copies what the game needs from them.\n' \
   > "out/ports/wipeout-rgds/disc/PUT YOUR DISCS HERE.txt"
-chmod 755 out/ports/*.sh out/ports/wipeout-rgds/launch.sh out/ports/wipeout-rgds/wipeout-rgds out/ports/wipeout-rgds/setup/*
+chmod 755 out/ports/*.sh out/ports/wipeout-rgds/launch.sh out/ports/wipeout-rgds/menu-picture.sh out/ports/wipeout-rgds/wipeout-rgds out/ports/wipeout-rgds/setup/*
 # the release zip: unzipped at the top of the card by hand, or installed by the BananaOS Store (roms/ports/wipeout-rgds)
 mkdir -p out/stage/roms && rm -rf out/stage/roms/ports && cp -R out/ports out/stage/roms/
 rm -f out/wipeout-rgds-v$V.zip*
