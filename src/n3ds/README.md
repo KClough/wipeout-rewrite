@@ -22,8 +22,11 @@ source is not used commercially.
 
 ## Download
 
-`wipeout.3dsx` is on the [Releases page](https://github.com/KClough/wipeout-rewrite/releases). There is nothing to build:
-go on with [Running it](#running-it).
+The [Releases page](https://github.com/KClough/wipeout-rewrite/releases) has two versions of the same game; pick one.
+There is nothing to build: go on with [Running it](#running-it).
+
+- `wipeout.cia` puts it on the HOME menu (from v0.1.1): install it with FBI.
+- `wipeout.3dsx` starts from the Homebrew Launcher.
 
 ## Building
 
@@ -42,18 +45,19 @@ export DEVKITPRO=/opt/devkitpro DEVKITARM=/opt/devkitpro/devkitARM
 make -f Makefile.3ds -j8
 ```
 
-Both write `wipeout.3dsx`.
+Both write `wipeout.3dsx`. `packaging/3ds/build.sh` then makes `wipeout.cia`; it needs `makerom` from
+[Project_CTR](https://github.com/3DSGuy/Project_CTR).
 
 ## Running it
 
 Everything goes in `/3ds/wipeout/` on the SD card, with all file and folder names in lower case:
 
-- `wipeout.3dsx`
+- `wipeout.3dsx`, unless you installed the CIA
 - the contents of the PlayStation disc's `WIPEOUT` folder (`common`, `sound`, `textures`, `track01` and so on)
 - `leeg.prm`, `leeg.cmp`, `msdos.prm` and `msdos.cmp` from the PC version, in `common`
 - optionally the music, as `music/track01.qoa` and so on, converted with [qoaconv](https://github.com/phoboslab/qoa)
 
-Start it from the Homebrew Launcher. Saves go to `/3ds/wipeout/save/`.
+Start it from the HOME menu (CIA) or the Homebrew Launcher (`.3dsx`). Saves go to `/3ds/wipeout/save/`.
 
 ## Controls
 
@@ -79,5 +83,6 @@ The 3D slider sets the depth. The bottom screen changes the music.
 
 ## License
 
-The code written for the 3DS port is under the [MIT license](LICENSE). The rewrite it is built on has no license (see
+The code written for the 3DS port is under the [MIT license](LICENSE). That does not cover the HOME menu banner and icon in
+`packaging/3ds/`, which use the game's logo, a ship model and a menu sound. The rewrite it is built on has no license (see
 above).

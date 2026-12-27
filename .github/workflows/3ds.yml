@@ -1,4 +1,4 @@
-# Builds the Nintendo 3DS port. A push checks that it still builds; a tag named 3ds-v* also publishes wipeout.3dsx.
+# Builds the Nintendo 3DS port. A push checks that it still builds; a tag named 3ds-v* also publishes wipeout.3dsx and wipeout.cia.
 name: 3DS
 
 on:
@@ -25,14 +25,28 @@ jobs:
           dkp-pacman -Q libctru citro3d picasso 3dstools || true
       - name: Build
         run: make -f Makefile.3ds -j"$(nproc)"
-      - name: Checksum
-        run: sha256sum wipeout.3dsx | tee wipeout.3dsx.sha256
+      # 0.19.0 needs a newer glibc than this image has
+      - name: makerom
+        env:
+          URL: https://github.com/3DSGuy/Project_CTR/releases/download/makerom-v0.18.4/makerom-v0.18.4-ubuntu_x86_64.zip
+          SHA256: dd596854718c195c6e3229286be485b122921715555af8ae5cf8e9a465d9f970
+        run: |
+          curl -fsSL --retry 3 -o /tmp/makerom.zip "$URL"
+          echo "$SHA256  /tmp/makerom.zip" | sha256sum -c
+          unzip -o /tmp/makerom.zip -d /tmp/makerom
+          chmod +x /tmp/makerom/makerom
+      - name: Build the CIA
+        run: MAKEROM=/tmp/makerom/makerom PATH="$DEVKITPRO/tools/bin:$PATH" packaging/3ds/build.sh
+      - name: Checksums
+        run: for f in wipeout.3dsx wipeout.cia; do sha256sum "$f" | tee "$f.sha256"; done
       - uses: actions/upload-artifact@v7
         with:
-          name: wipeout-3dsx
+          name: wipeout
           path: |
             wipeout.3dsx
             wipeout.3dsx.sha256
+            wipeout.cia
+            wipeout.cia.sha256
           if-no-files-found: error
 
   release:
@@ -45,12 +59,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: wipeout-3dsx
+          name: wipeout
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          sha256sum -c wipeout.3dsx.sha256
-          gh release create "$TAG" wipeout.3dsx wipeout.3dsx.sha256 --repo "$GITHUB_REPOSITORY" --verify-tag \
+          sha256sum -c wipeout.3dsx.sha256 wipeout.cia.sha256
+          gh release create "$TAG" wipeout.3dsx wipeout.3dsx.sha256 wipeout.cia wipeout.cia.sha256 --repo "$GITHUB_REPOSITORY" --verify-tag \
             --prerelease --title "wipEout for New 3DS ${TAG#3ds-}" --notes-file src/n3ds/RELEASE.md
